@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CinemaVerse</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(to bottom, #1b0000, #2b0000, #120000);
+        color: white;
+        overflow-x: hidden;
+      }
+
+      header {
+        width: 100%;
+        padding: 25px;
+        background: rgba(20, 0, 0, 0.95);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        border-bottom: 2px solid #5e0000;
+      }
+
+      header h1 {
+        text-align: center;
+        font-size: 40px;
+        letter-spacing: 3px;
+        color: #ff4040;
+        text-shadow: 0 0 15px red;
+      }
+
+      .hero {
+        height: 350px;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+          url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1600&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .hero h2 {
+        font-size: 45px;
+        color: #fff;
+        text-shadow: 0 0 20px red;
+      }
+
+      .movies {
+        padding: 50px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 35px;
+      }
+
+      .movie-card {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        transition: 0.4s;
+        cursor: pointer;
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px);
+      }
+
+      .movie-card:hover {
+        transform: translateY(-10px) scale(1.03);
+        box-shadow:
+          0 0 15px #ff0000,
+          0 0 30px #ff2d2d,
+          0 0 50px #ff0000;
+      }
+
+      /* LED EFFECT */
+      .movie-card::before {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 22px;
+        background: linear-gradient(45deg, red, #ff6666, #ff0000, #ff9999, red);
+        z-index: -1;
+        opacity: 0;
+        transition: 0.4s;
+        filter: blur(10px);
+      }
+
+      .movie-card:hover::before {
+        opacity: 1;
+      }
+
+      .movie-card img {
+        width: 100%;
+        height: 340px;
+        object-fit: cover;
+      }
+
+      .movie-info {
+        padding: 18px;
+      }
+
+      .movie-info h3 {
+        margin-bottom: 10px;
+        color: #ff6666;
+      }
+
+      .price {
+        font-size: 18px;
+        color: #ffd5d5;
+        margin-top: 8px;
+        font-weight: bold;
+      }
+
+      .popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 20px;
+      }
+
+      .popup-content {
+        width: 900px;
+        max-width: 100%;
+        background: #2b0000;
+        border-radius: 20px;
+        overflow: hidden;
+        display: flex;
+        flex-wrap: wrap;
+        box-shadow: 0 0 30px red;
+        animation: showPopup 0.4s ease;
+        border: 2px solid #ff3d3d;
+      }
+
+      @keyframes showPopup {
+        from {
+          transform: scale(0.7);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .popup-left {
+        flex: 1;
+        min-width: 280px;
+      }
+
+      .popup-left img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .popup-right {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+        max-height: 85vh;
+      }
+
+      .popup-right h2 {
+        color: #ff4d4d;
+        margin-bottom: 15px;
+        font-size: 35px;
+      }
+
+      .popup-right p {
+        margin: 10px 0;
+        line-height: 1.7;
+        color: #f2dede;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 45px;
+        height: 45px;
+        border: none;
+        border-radius: 50%;
+        background: red;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 0 15px red;
+      }
+
+      footer {
+        text-align: center;
+        padding: 25px;
+        background: #180000;
+        border-top: 2px solid #5e0000;
+        margin-top: 40px;
+        color: #aaa;
+      }
+
+      @media (max-width: 768px) {
+        .hero h2 {
+          font-size: 30px;
+        }
+
+        .popup-content {
+          flex-direction: column;
+        }
+
+        .popup-left img {
+          height: 350px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>CINEMAVERSE</h1>
+    </header>
+
+    <section class="hero">
+      <h2>Nikmati Series Favorit Dengan Nuansa Modern</h2>
+    </section>
+
+    <section class="movies" id="movieContainer"></section>
+
+    <div class="popup" id="popup">
+      <div class="popup-content">
+        <button class="close-btn" onclick="closePopup()">✕</button>
+
+        <div class="popup-left">
+          <img id="popupImage" src="" />
+        </div>
+
+        <div class="popup-right">
+          <h2 id="popupTitle"></h2>
+
+          <p><b>Genre :</b> <span id="popupGenre"></span></p>
+          <p><b>Pemeran :</b> <span id="popupCast"></span></p>
+          <p><b>Episode :</b> <span id="popupEpisode"></span></p>
+          <p><b>Jadwal Tayang :</b> <span id="popupSchedule"></span></p>
+          <p><b>Tahun Rilis :</b> <span id="popupYear"></span></p>
+
+          <br />
+
+          <p id="popupSynopsis"></p>
+        </div>
+      </div>
+    </div>
+
+    <footer>© 2026 CinemaVerse — Modern Series Experience</footer>
+
+    <script>
+      const movies = [
+        {
+          title: "We Are The Series",
+          image: "WE ARE The Series.jpg",
+          year: "2024",
+          genre: "Yaoi, RomCom",
+          cast: "Pond Naravit, Phuwin Tangsakyuen",
+          episode: "16 Episode",
+          schedule: "20.30 WIB",
+          synopsis:
+            "We Are The Series adalah drama Thailand garapan GMMTV yang mengisahkan kehidupan kacau namun seru dari sekelompok mahasiswa yang bersahabat erat. Serial ini menyoroti dinamika persahabatan, tekanan akademik, dan kisah cinta romantis dari empat pasangan utama, mulai dari teman jadi cinta, musuh jadi kekasih, hingga tutor-siswa.",
+        },
+
+        {
+          title: "Ticket To Heaven",
+          image: "Ticket to Heaven.jpg",
+          year: "2026",
+          genre: "BL, Romance, Religi, Coming-of-Age",
+          cast: "Gemini Norawit, Fourth Nattawat",
+          episode: "8 Episode",
+          schedule: "20.00 WIB",
+          synopsis:
+            "Ticket to Heaven (2026) adalah drama BL Thailand produksi GMMTV yang berlatar tahun 1996, menceritakan kisah cinta rumit antara Tanrak (Fourth Nattawat), seorang murid seminari yang religius, dan Barth (Gemini Norawit), pemuda bermasalah yang kehilangan kepercayaan pada Tuhan. Saat diminta membimbing Barth, Tanrak jatuh cinta, memicu konflik batin antara iman, aturan agama, dan perasaan pribadinya. ",
+        },
+
+        {
+          title: "The Jungle",
+          image: "The Jungle Series.jpg",
+          year: "2023",
+          genre: "Drama, Romance",
+          cast: "Krist Perawat, Lee Thanat, Luke Ishikawa, Nanon Korapat, Off Jumpol",
+          episode: "16 Episode",
+          schedule: "19.00 WIB",
+          synopsis:
+            "The Jungle berkisah tentang sekelompok pria tampan yang dikenal sebagai The Jungle, yang sering berkumpul di sebuah bar rahasia bernama Rendezvous, tersembunyi di tengah hutan beton. Aturan utama bar ini adalah semua yang terjadi di dalam adalah rahasia.",
+        },
+
+        {
+          title: "Perfect 10 Liners",
+          image: "Perfect 10 Liners.jpg",
+          year: "2024",
+          genre: "RomCom",
+          cast: "Pert Tanapon, Santa Pongsapak, Junior Panachai, Mark Jiruntanin, Force Jiratchapong, Book Kasidet",
+          episode: "24 Episode",
+          schedule: "20.00 WIB",
+          synopsis:
+            "Perfect 10 Liners adalah drama romansa kampus Thailand tahun 2024 yang mengisahkan kehidupan dan cinta tiga pasangan mahasiswa teknik di Universitas Chulalongkorn. Cerita berfokus pada kelompok elite Perfect 10 Liners yang berprestasi, menampilkan dinamika hubungan, persahabatan, dan romansa yang menggemaskan.",
+        },
+
+        {
+          title: "Only Friends",
+          image: "Only Friends.jpg",
+          year: "2023",
+          genre: "Yaoi, Romance, Drama",
+          cast: "Force Jiratchapong, Book Kasidet, First Kanaphan, Khaotang Thanawat, Neo Trai, Mark Pakin",
+          episode: "12 Episode",
+          schedule: "22.00 WIB",
+          synopsis:
+            "Only Friends (2023) adalah drama BL Thailand yang mengisahkan hubungan rumit dan intens antara sekelompok mahasiswa bisnis (Mew, Ray, Boston) yang mengelola hostel bersama. Cerita berfokus pada kekacauan persahabatan, cinta, dan seks saat Boston memperkenalkan Mew kepada Top, memicu konflik perselingkuhan, kecemburuan, dan hubungan teman tapi mesra yang berantakan. ",
+        },
+
+        {
+          title: "My Love Mix-Up!",
+          image: "My love mix-up.jpg",
+          year: "2024",
+          genre: "Yaoi, RomCom",
+          cast: "Gemini Norawit, Fourth Nattawat, Aungpao Ochiris, Pahn Pathitta ",
+          episode: "12 Episode",
+          schedule: "19.00 WIB",
+          synopsis:
+            "My Love Mix-Up! (termasuk versi Thailand 2024 dan Jepang) adalah drama komedi romantis sekolah tentang kesalahpahaman cinta akibat sebuah penghapus. Atom (atau Aoki di versi Jepang) menyukai teman sekelasnya, namun salah paham terjadi ketika ia menemukan nama laki-laki lain (Kongthap/Ida) di penghapusnya, menyebabkan cerita komedi BL (Boys' Love) yang manis. ",
+        },
+
+        {
+          title: "Home School Series",
+          image: "Home school series.jpg",
+          year: "2023",
+          genre: "Thriller, Mystery, Suspense",
+          cast: "Dew Jirawat, Nani Hirunkit, Film Rachanun, Jane Ramida",
+          episode: "18 Episode",
+          schedule: "19.30 WIB",
+          synopsis:
+            "Home School adalah serial thriller misteri GMMTV (2023) tentang asrama elit terpencil di tengah hutan yang diklaim terbaik di Thailand, namun ternyata menerapkan peraturan ketat layaknya penjara. Kisahnya berfokus pada sekelompok siswa yang tidak diinginkan orang tuanya, mengungkap misteri kelam sekolah tersebut.",
+        },
+
+        {
+          title: "Girl Rules",
+          image: "girl rules.jpg",
+          year: "2026",
+          genre: "Romance, Drama, Sapphic Relationship",
+          cast: "Lee Jung-jae",
+          episode: "12 Episode",
+          schedule: "20.30 WIB",
+          synopsis:
+            "Sekelompok teman terjerumus ke dalam kekacauan saat ikatan mereka diuji dalam berbagai cara, dimulai dengan kembalinya mantan pacar . Sekelompok teman terjerumus ke dalam kekacauan saat ikatan mereka diuji dalam berbagai cara, dimulai dengan kembalinya mantan pacar.",
+        },
+      ];
+
+      const movieContainer = document.getElementById("movieContainer");
+
+      movies.forEach((movie) => {
+        movieContainer.innerHTML += `
+        <div class="movie-card"
+          onclick='showPopup(${JSON.stringify(movie)})'>
+
+          <img src="${movie.image}">
+
+          <div class="movie-info">
+            <h3>${movie.title}</h3>
+            <p>${movie.genre}</p>
+            <div class="price">🎬 ${movie.year}</div>
+          </div>
+        </div>
+      `;
+      });
+
+      function showPopup(movie) {
+        document.getElementById("popup").style.display = "flex";
+
+        document.getElementById("popupImage").src = movie.image;
+        document.getElementById("popupTitle").innerText = movie.title;
+        document.getElementById("popupGenre").innerText = movie.genre;
+        document.getElementById("popupCast").innerText = movie.cast;
+        document.getElementById("popupEpisode").innerText = movie.episode;
+        document.getElementById("popupSchedule").innerText = movie.schedule;
+        document.getElementById("popupYear").innerText = movie.year;
+        document.getElementById("popupSynopsis").innerText = movie.synopsis;
+      }
+
+      function closePopup() {
+        document.getElementById("popup").style.display = "none";
+      }
+
+      window.onclick = function (e) {
+        const popup = document.getElementById("popup");
+
+        if (e.target == popup) {
+          popup.style.display = "none";
+        }
+      };
+    </script>
+  </body>
+</html>
